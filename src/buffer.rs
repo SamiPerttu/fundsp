@@ -313,7 +313,7 @@ impl BufferVec {
 
     /// Get channel as a scalar slice.
     #[inline]
-    pub fn channel_f32(&mut self, channel: usize) -> &[f32] {
+    pub fn channel_f32(&self, channel: usize) -> &[f32] {
         debug_assert!(channel < self.channels());
         let data = self.channel(channel).as_ptr() as *const f32;
         // Safety: we know each channel contains exactly `MAX_BUFFER_SIZE` samples.
@@ -457,7 +457,8 @@ impl<N: ArrayLength> BufferArray<N> {
 
     /// Get channel as a scalar slice.
     #[inline]
-    pub fn channel_f32(&mut self, channel: usize) -> &[f32] {
+    pub fn channel_f32(&self, channel: usize) -> &[f32] {
+        debug_assert!(channel < self.channels());
         let data = self.channel(channel).as_ptr() as *const f32;
         // Safety: we know each channel contains exactly `MAX_BUFFER_SIZE` samples.
         unsafe { core::slice::from_raw_parts(data, MAX_BUFFER_SIZE) }
