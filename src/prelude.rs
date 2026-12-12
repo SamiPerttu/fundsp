@@ -758,7 +758,7 @@ where
 /// is given by the input, after which it decreases from the `sustain` level to 0.0 in a time
 /// interval denoted by `release`.
 ///
-/// - Input 0: control start of attack and release
+/// - Input 0: gate (positive starts attack, zero or negative starts release)
 /// - Output 0: scaled ADSR value from 0.0 to 1.0
 ///
 /// See [live_adsr.rs](https://github.com/SamiPerttu/fundsp/blob/master/examples/live_adsr.rs) for
