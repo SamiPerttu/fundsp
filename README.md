@@ -1123,7 +1123,7 @@ The type parameters in the table refer to the `prelude32` and `prelude64` prelud
 | Function               | Inputs  | Outputs | Explanation                                    |
 | ---------------------- |:-------:|:-------:| ---------------------------------------------- |
 | `add(x)`               |   `x`   |   `x`   | Add constant `x` to signal. |
-| `adsr_live(a, d, s, r)`|    1    |    1    | ADSR envelope. Attack time `a`, decay time `d`, sustain level `s`, and release time `r`. Input > 0.0 starts attack, input <= 0.0 starts release. Output in [0.0, 1.0].|
+| `adsr_live(a, d, s, r)`|    1    |    1    | ADSR envelope. Attack time `a`, decay time `d`, sustain level `s`, and release time `r`. Gate > 0.0 starts attack, gate <= 0.0 starts release. Output in [0.0, 1.0].|
 | `afollow(a, r)`        |    1    |    1    | Asymmetric smoothing filter with halfway attack time `a` seconds and halfway release time `r` seconds. |
 | `allnest(x)`           | 2 (input, coefficient) | 1 | Nested allpass with inner allpass processing `x`. |
 | `allnest_c(c, x)`      |    1    |    1    | Nested allpass with feedforward coefficient `c` and inner allpass processing `x`. |
