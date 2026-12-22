@@ -153,9 +153,13 @@ impl Wavetable {
     #[inline]
     pub fn at(&self, i: usize, phase: f32) -> f32 {
         let table: &Vec<f32> = &self.table[i].1;
+        let phase = if phase.is_finite() {
+            (phase - phase.floor()).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
         let p = table.len() as f32 * phase;
-        // Safety: we know phase is in 0...1.
-        let i1 = unsafe { f32::to_int_unchecked::<usize>(p) };
+        let i1 = p as usize;
         let w = p - i1 as f32;
         let mask = table.len() - 1;
         let i0 = i1.wrapping_sub(1) & mask;

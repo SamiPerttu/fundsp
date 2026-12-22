@@ -216,8 +216,12 @@ where
         for tap_i in 1..N::USIZE + 1 {
             let tap = clamp(self.min_delay_clamped, self.max_delay_clamped, input[tap_i])
                 * self.sample_rate;
-            // Safety: the value has been clamped.
-            let tap_floor = unsafe { f32::to_int_unchecked::<usize>(tap.to_f32()) };
+            let tap = if tap.is_finite() && tap >= 0.0 {
+                tap
+            } else {
+                0.0
+            };
+            let tap_floor = tap as usize;
             let tap_i1 = self.i.wrapping_sub(tap_floor) & mask;
             let tap_i0 = tap_i1.wrapping_add(1) & mask;
             let tap_i2 = tap_i1.wrapping_sub(1) & mask;
@@ -451,8 +455,12 @@ where
         let mut output = 0.0;
         for tap_i in 1..N::USIZE + 1 {
             let tap = clamp(self.min_delay, self.max_delay, input[tap_i]) * self.sample_rate;
-            // Safety: the value has been clamped.
-            let tap_floor = unsafe { f32::to_int_unchecked::<usize>(tap.to_f32()) };
+            let tap = if tap.is_finite() && tap >= 0.0 {
+                tap
+            } else {
+                0.0
+            };
+            let tap_floor = tap as usize;
             let tap_i1 = self.i.wrapping_sub(tap_floor) & mask;
             let tap_i2 = tap_i1.wrapping_sub(1) & mask;
             let tap_d = tap - tap_floor as f32;

@@ -279,9 +279,8 @@ impl AtomicTable {
     /// Read cubic interpolated value at the given `phase` (in 0...1).
     #[inline]
     pub fn read_cubic(&self, phase: f32) -> f32 {
-        let p = self.table.len() as f32 * phase;
-        // Safety: we know phase is in 0...1.
-        let i1 = unsafe { f32::to_int_unchecked::<usize>(p) };
+        let p = self.table.len() as f32 * wrap_phase(phase);
+        let i1 = p as usize;
         let w = p - i1 as f32;
         let mask = self.table.len() - 1;
         let i0 = i1.wrapping_sub(1) & mask;
@@ -293,9 +292,8 @@ impl AtomicTable {
     /// Read linear interpolated value at the given `phase` (in 0...1).
     #[inline]
     pub fn read_linear(&self, phase: f32) -> f32 {
-        let p = self.table.len() as f32 * phase;
-        // Safety: we know phase is in 0...1.
-        let i0 = unsafe { f32::to_int_unchecked::<usize>(p) };
+        let p = self.table.len() as f32 * wrap_phase(phase);
+        let i0 = p as usize;
         let w = p - i0 as f32;
         let mask = self.table.len() - 1;
         let i0 = i0 & mask;
@@ -305,11 +303,19 @@ impl AtomicTable {
     /// Read nearest value at the given `phase` (in 0...1).
     #[inline]
     pub fn read_nearest(&self, phase: f32) -> f32 {
-        let p = self.table.len() as f32 * phase;
-        // Safety: we know phase is in 0...1.
-        let i = unsafe { f32::to_int_unchecked::<usize>(p) };
+        let p = self.table.len() as f32 * wrap_phase(phase);
+        let i = p as usize;
         let mask = self.table.len() - 1;
         self.at(i & mask)
+    }
+}
+
+#[inline]
+fn wrap_phase(phase: f32) -> f32 {
+    if phase.is_finite() {
+        (phase - phase.floor()).clamp(0.0, 1.0)
+    } else {
+        0.0
     }
 }
 
@@ -373,8 +379,7 @@ impl<T: Float> AudioNode for AtomicSynth<T> {
     fn tick(&mut self, input: &Frame<f32, Self::Inputs>) -> Frame<f32, Self::Outputs> {
         let frequency = input[0];
         let delta = frequency * self.sample_duration;
-        self.phase += delta;
-        self.phase -= self.phase.floor();
+        self.phase = wrap_phase(self.phase + delta);
         let output = match self.interpolation {
             Interpolation::Nearest => self.table.read_nearest(self.phase),
             Interpolation::Linear => self.table.read_linear(self.phase),
