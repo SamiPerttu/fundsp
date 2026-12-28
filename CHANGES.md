@@ -5,6 +5,8 @@
 - `Sequencer` now supports looping. Some fixes were also made.
 - New `AudioNode` tree introspection system in the module `graph`.
 - In order to take effect, `Sequencer` changes must now be committed to the backend.
+- Feedback nodes now restore the previous floating point state on `x86` after processing,
+  instead of leaving denormal flushing on for the whole thread (`denormal::DenormalGuard`).
 
 ### Version 0.23
 
